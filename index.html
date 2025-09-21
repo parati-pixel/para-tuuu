@@ -1,0 +1,164 @@
+<!-- Guardar este archivo como: index.html -->
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Carta - Ábreme</title>
+  <style>
+    :root{
+      --bg:#ffd7e6; /* rosita */
+      --card:#ffffff;
+      --text:#333;
+    }
+    html,body{height:100%;margin:0;font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;}
+    body{
+      background:var(--bg);
+      display:flex;align-items:center;justify-content:center;overflow:hidden;
+    }
+
+    .falling-flowers{position:fixed;inset:0;pointer-events:none;z-index:1;}
+
+    .card-wrap{z-index:5;display:flex;align-items:center;justify-content:center;position:relative;width:420px;height:300px;perspective:1000px}
+    .card{
+      width:360px;height:240px;background:var(--card);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,0.12);display:flex;align-items:center;justify-content:center;flex-direction:column;transform-origin:center;transition:transform 800ms cubic-bezier(.2,.9,.3,1),opacity 600ms;
+      position:relative;overflow:hidden;padding:24px;
+    }
+    .card.flipped{transform:rotateX(90deg) translateY(-20px);opacity:0;}
+
+    .open-button{
+      font-weight:700;padding:12px 28px;border-radius:999px;border:none;cursor:pointer;background:linear-gradient(180deg,#ff7fb3,#ff5a9e);color:white;font-size:18px;box-shadow:0 6px 18px rgba(255,90,158,0.24);
+    }
+
+    .reveal{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px;z-index:4;opacity:0;pointer-events:none;transition:opacity 400ms ease;}
+    .reveal.show{opacity:1;pointer-events:auto}
+
+    .sunflower{
+      font-size:260px; /* tamaño moderado */
+      filter:drop-shadow(0 10px 20px rgba(0,0,0,0.15));
+      display:inline-block;transform-origin:center center;
+      animation:pop 900ms cubic-bezier(.22,1,.36,1) 1, dance 4s ease-in-out infinite;
+      text-shadow: 0 4px 18px rgba(0,0,0,0.12);
+    }
+    @keyframes pop{
+      0%{transform:scale(.2) rotate(-10deg);opacity:0}
+      60%{transform:scale(1.05) rotate(6deg);opacity:1}
+      100%{transform:scale(1) rotate(0deg)}
+    }
+    @keyframes dance{
+      0%{transform:translateY(0) rotate(0) scale(1)}
+      15%{transform:translateY(-15px) rotate(-8deg) scale(1.05)}
+      30%{transform:translateY(0) rotate(6deg) scale(0.95)}
+      45%{transform:translateY(-12px) rotate(10deg) scale(1.1)}
+      60%{transform:translateY(0) rotate(-6deg) scale(1)}
+      75%{transform:translateY(-10px) rotate(8deg) scale(1.05)}
+      100%{transform:translateY(0) rotate(0) scale(1)}
+    }
+
+    .message{font-size:26px;font-weight:800;color:var(--text);text-align:center}
+    .heart{font-size:28px;margin-left:8px;display:inline-block;vertical-align:middle}
+
+    .card::before{content:"🌸";position:absolute;top:12px;left:12px;font-size:22px;opacity:.9}
+    .card::after{content:"🌼";position:absolute;bottom:12px;right:12px;font-size:20px;opacity:.9}
+
+    .flower{
+      position:fixed;top:-50px;font-size:20px;pointer-events:none;will-change:transform,opacity;z-index:2;text-shadow:0 2px 6px rgba(0,0,0,0.15);
+    }
+
+    @media (max-width:480px){
+      .card-wrap{width:320px;height:260px}
+      .card{width:300px;height:210px}
+      .sunflower{font-size:180px} /* reducido en móvil */
+      .message{font-size:20px}
+    }
+  </style>
+</head>
+<body>
+  <div class="falling-flowers" aria-hidden="true"></div>
+
+  <div class="card-wrap">
+    <div class="card" id="card" role="dialog" aria-label="Carta sorpresa">
+      <div style="text-align:center">
+        <div style="font-size:20px;font-weight:700;color:#ff6b9a;margin-bottom:8px">¡Hola bonita!</div>
+        <div style="font-size:14px;color:#666;margin-bottom:18px">Toca el botón para abrir la carta</div>
+        <button class="open-button" id="openBtn">ABRIR..</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="reveal" id="reveal">
+    <div class="sunflower" id="sun">🌻</div>
+    <div class="message">TE QUIERO MUCHO <span class="heart"❤️</span></div>
+  </div>
+
+  <script>
+    const openBtn = document.getElementById('openBtn');
+    const card = document.getElementById('card');
+    const reveal = document.getElementById('reveal');
+    const flowersContainer = document.querySelector('.falling-flowers');
+    let flowerInterval;
+
+    function startFlowers(){
+      flowerInterval = setInterval(()=>{
+        createFlower();
+      }, 180);
+      setTimeout(()=> clearInterval(flowerInterval), 9000);
+    }
+
+    function createFlower(){
+      const emojis = ['🌸','🌺','🌷','🌼','🌻'];
+      const el = document.createElement('div');
+      el.className = 'flower';
+      el.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+      const startX = Math.random()*100; 
+      const size = 12 + Math.random()*36; 
+      el.style.left = startX + 'vw';
+      el.style.fontSize = size + 'px';
+      const duration = 3000 + Math.random()*4000; 
+      const endX = startX + (Math.random()*30 - 15); 
+      el.style.transform = `translateY(-20px) translateX(0)`;
+      flowersContainer.appendChild(el);
+
+      const start = performance.now();
+      function frame(now){
+        const t = Math.min(1,(now-start)/duration);
+        const ease = 1 - Math.pow(1-t,3);
+        const y = ease * (window.innerHeight + 120);
+        const x = startX + (endX-startX) * ease;
+        el.style.transform = `translateY(${y}px) translateX(${(x-startX)*1}vw)`;
+        el.style.opacity = String(1 - ease);
+        if(t<1){
+          requestAnimationFrame(frame);
+        } else {
+          el.remove();
+        }
+      }
+      requestAnimationFrame(frame);
+    }
+
+    openBtn.addEventListener('click',()=>{
+      card.classList.add('flipped');
+      setTimeout(()=>{
+        reveal.classList.add('show');
+        startFlowers();
+        const sun = document.getElementById('sun');
+        sun.animate([
+          { transform: 'scale(1) rotate(0deg)' },
+          { transform: 'scale(1.18) rotate(8deg)' },
+          { transform: 'scale(1) rotate(0deg)' }
+        ],{ duration:1000, easing: 'cubic-bezier(.22,1,.36,1)' });
+
+        // reproducir sonido pop cada vez que se abre
+        const pop = new Audio("https://www.soundjay.com/buttons/sounds/button-16.mp3");
+        pop.play();
+      },420);
+    });
+
+    openBtn.addEventListener('keydown',(e)=>{
+      if(e.key === 'Enter' || e.key === ' '){
+        e.preventDefault();openBtn.click();
+      }
+    });
+  </script>
+</body>
+</html>
